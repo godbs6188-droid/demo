@@ -1,0 +1,401 @@
+<title>전동기 정비 현황 시연</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* Layout: 역할 선택(상단) → 탭 2개. 현장 QR 화면 = 안내(좌) + 휴대폰(우), 현황판 = 넓은 표. 좁은 화면에서는 한 열로 쌓임. */
+:root {
+  --bg: #EEF1F6; --surface: #FFFFFF; --ink: #14213D; --muted: #4A5568; --line: #D5DAE3;
+  --brand: #183870; --on-brand: #F6F7F9; --accent: #E8891A; --on-accent: #14213D;
+  --warn-bg: #FFF3E2; --warn-ink: #8A4B00;
+  --ok: #1F7A4D; --ok-bg: #E4F4EA; --bad: #B3261E; --bad-bg: #FCE8E6;
+  --bezel: #1F2937; --focus: #2563EB;
+  --font: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1524; --surface: #17213A; --ink: #E8ECF4; --muted: #A9B4CA; --line: #2B3958;
+    --brand: #2B50A0; --on-brand: #F6F7F9; --accent: #F29A38; --on-accent: #14213D;
+    --warn-bg: #3A2A12; --warn-ink: #FFD9A6; --ok: #5FD09A; --ok-bg: #12332A; --bad: #FF8A80; --bad-bg: #3D1B1B;
+    --bezel: #05080F; --focus: #7FA6F0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1524; --surface: #17213A; --ink: #E8ECF4; --muted: #A9B4CA; --line: #2B3958;
+  --brand: #2B50A0; --on-brand: #F6F7F9; --accent: #F29A38; --on-accent: #14213D;
+  --warn-bg: #3A2A12; --warn-ink: #FFD9A6; --ok: #5FD09A; --ok-bg: #12332A; --bad: #FF8A80; --bad-bg: #3D1B1B;
+  --bezel: #05080F; --focus: #7FA6F0; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.5; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 24px 40px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 16px; }
+h1 { font-size: 26px; line-height: 1.3; margin: 0; text-wrap: balance; }
+.sample { font-size: 14px; color: var(--warn-ink); background: var(--warn-bg); border: 1px solid var(--accent); border-radius: 8px; padding: 6px 12px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 12px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.who-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 18px; }
+.who-bar .lb { font-size: 14px; font-weight: 700; }
+.roles { display: flex; flex-wrap: wrap; gap: 8px; }
+.role { font: inherit; font-size: 15px; font-weight: 500; padding: 8px 14px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; }
+.role small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+.role[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: var(--on-brand); }
+.role[aria-pressed="true"] small { color: var(--on-brand); }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 2px solid var(--line); }
+.tab { font: inherit; font-size: 16px; font-weight: 700; padding: 10px 18px; border: 0; border-bottom: 4px solid transparent; margin-bottom: -2px; background: none; color: var(--muted); cursor: pointer; text-align: left; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tab small { font-weight: 400; font-size: 12px; display: block; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+@media (min-width: 720px) { .grid { grid-template-columns: 320px minmax(0, 400px); justify-content: center; } }
+.qr { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.qr svg { width: 168px; height: 168px; background: #FFFFFF; padding: 10px; border-radius: 8px; border: 1px solid var(--line); }
+.qr p { margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
+.guide { font-size: 14px; color: var(--muted); margin: 0; padding-left: 20px; }
+.guide li { margin-bottom: 4px; }
+.link { font: inherit; font-size: 14px; background: none; border: 0; color: var(--ink); text-decoration: underline; cursor: pointer; padding: 4px 0; }
+.btn-open { font: inherit; font-size: 14px; font-weight: 700; padding: 6px 12px; border-radius: 8px; border: 2px solid var(--brand); background: var(--surface); color: var(--ink); cursor: pointer; }
+
+/* phone */
+.phone { background: var(--bezel); border-radius: 36px; padding: 12px; max-width: 400px; width: 100%; margin: 0 auto; }
+.screen { background: var(--surface); border-radius: 26px; overflow: hidden; color: var(--ink); }
+.s-head { background: var(--brand); color: var(--on-brand); padding: 16px 18px 14px; }
+.s-head h3 { margin: 0; font-size: 17px; }
+.s-head p { margin: 2px 0 0; font-size: 12px; opacity: .88; }
+.s-body { padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.perm { border-radius: 10px; padding: 8px 10px; font-size: 12.5px; background: var(--bg); color: var(--muted); }
+.perm b { color: var(--ink); }
+.dwg { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.dwg h4 { font-size: 13px; margin: 0; }
+.dwg .dl { display: flex; flex-direction: column; gap: 6px; }
+.dwg button.dn { font: inherit; font-size: 13px; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+.dwg button.dn[aria-pressed="true"] { border-color: var(--accent); background: var(--warn-bg); }
+.dwg .pv { border: 1px dashed var(--muted); border-radius: 8px; padding: 18px 10px; text-align: center; font-size: 12.5px; color: var(--muted); background: var(--bg); }
+.who { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.who input { flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+.who.warn input { border-color: var(--bad); }
+.mchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mchip { font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 20px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.mchip[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: var(--on-brand); font-weight: 700; }
+.eq { background: var(--bg); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.eq .v { font-size: 15px; font-weight: 700; }
+.eq .m { font-size: 12px; color: var(--muted); }
+.brk { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.chipb { display: inline-block; font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 12px; border: 2px solid; white-space: nowrap; }
+.chipb.open { color: var(--ok); background: var(--ok-bg); border-color: var(--ok); }
+.chipb.closed { color: var(--bad); background: var(--bad-bg); border-color: var(--bad); }
+.mini { font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 8px; border: 2px solid var(--brand); background: var(--surface); color: var(--ink); cursor: pointer; }
+.lane h4 { font-size: 13px; margin: 0 0 6px; display: flex; justify-content: space-between; }
+.lane h4 span { font-weight: 400; color: var(--muted); }
+.lane ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.lane li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 6px; font-size: 13.5px; border: 1px solid var(--line); border-radius: 9px; padding: 6px 8px; }
+.lane li .o { display: block; font-size: 11.5px; color: var(--muted); }
+.lane li.done { background: var(--ok-bg); border-color: var(--ok); }
+.lane li.next { border-color: var(--accent); border-width: 2px; background: var(--warn-bg); }
+.lane li.issue { border-color: var(--bad); border-width: 2px; background: var(--bad-bg); }
+.lane li .sy { font-weight: 700; text-align: center; }
+.lane li .st { font-size: 12px; color: var(--muted); }
+.lane.ro li { opacity: .92; }
+.ck { font: inherit; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 8px; border: 0; background: var(--ok); color: var(--surface); cursor: pointer; }
+.ck:disabled { opacity: .45; cursor: not-allowed; }
+.banner { border-radius: 12px; padding: 9px 12px; font-size: 13.5px; background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--accent); }
+.btn { font: inherit; font-size: 15px; font-weight: 700; border: 0; border-radius: 12px; padding: 12px 14px; width: 100%; cursor: pointer; }
+.btn.req { background: var(--accent); color: var(--on-accent); }
+.btn.sub { background: var(--brand); color: var(--on-brand); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.form { border: 2px solid var(--accent); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.form label { font-size: 13px; font-weight: 700; display: block; margin-bottom: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 20px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.form select, .form input { font: inherit; font-size: 14px; width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+.reqs { display: flex; flex-direction: column; gap: 8px; }
+.req-item { font-size: 13px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.req-item .tx { min-width: 0; overflow-wrap: anywhere; }
+.req-item .tag { font-weight: 700; }
+.hist h4 { font-size: 13px; margin: 0 0 6px; }
+.hist ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); }
+.hist li { display: grid; grid-template-columns: 42px 104px 1fr; gap: 6px; }
+.hist li span:nth-of-type(1) { white-space: nowrap; }
+.hist li b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.hist li span { overflow-wrap: anywhere; }
+
+/* board */
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { border: 1px solid var(--line); padding: 10px 8px; text-align: center; }
+th { background: var(--bg); font-size: 14px; }
+td.l { text-align: left; }
+td:first-child { font-weight: 700; white-space: nowrap; }
+.lane-cell b { display: block; font-variant-numeric: tabular-nums; }
+.lane-cell small { color: var(--muted); font-size: 12.5px; }
+.lane-cell.issue { background: var(--bad-bg); color: var(--bad); }
+.lane-cell.issue small { color: var(--bad); }
+.lane-cell.fin b { color: var(--ok); }
+tr.live td:first-child::after { content: " (시연 연동)"; font-size: 12px; font-weight: 400; color: var(--muted); }
+.legend { font-size: 13px; color: var(--muted); margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.pm { margin-top: 20px; }
+.pm table { font-size: 14px; }
+.pm td { text-align: left; }
+.foot { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
+.note-ro { font-size: 14px; color: var(--warn-ink); background: var(--warn-bg); border: 1px solid var(--accent); border-radius: 8px; padding: 8px 12px; margin: 0 0 12px; }
+@media (prefers-reduced-motion: no-preference) { .banner, .lane li { transition: background .2s, border-color .2s; } }
+</style>
+
+<div class="wrap">
+<header>
+<h1>전동기 정비 작업 현황 시연</h1>
+<p class="sample">시안 · 설비명, 시각, 담당자, 배정은 모두 가상 값입니다</p>
+</header>
+
+<div class="who-bar">
+<span class="lb">접속자 선택</span>
+<div class="roles" id="roles" role="group" aria-label="접속자 선택"></div>
+</div>
+
+<div class="tabs" role="tablist">
+<button type="button" class="tab" role="tab" id="tab-work" data-tab="work" aria-selected="true">현장 화면 (QR 접속)<small>KPS · 휴대폰</small></button>
+<button type="button" class="tab" role="tab" id="tab-board" data-tab="board" aria-selected="false">작업 현황판<small>전기부·기계부 · 사무실 PC</small></button>
+</div>
+
+<div class="grid" id="v-work">
+<div class="stack">
+<section class="panel qr" aria-label="현장 공용 QR">
+<h2 style="align-self:flex-start">현장 공용 QR</h2>
+<svg viewBox="0 0 29 29" role="img" aria-label="현장 공용 QR 예시" shape-rendering="crispEdges"><path d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM10 0h1v1h-1zM14 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM12 1h1v1h-1zM16 1h1v1h-1zM17 1h1v1h-1zM18 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM11 2h1v1h-1zM12 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM17 2h1v1h-1zM18 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM9 3h1v1h-1zM13 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM10 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM15 5h1v1h-1zM16 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM20 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM9 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM19 8h1v1h-1zM21 8h1v1h-1zM23 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM3 9h1v1h-1zM4 9h1v1h-1zM5 9h1v1h-1zM8 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM18 9h1v1h-1zM20 9h1v1h-1zM22 9h1v1h-1zM25 9h1v1h-1zM28 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM4 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM9 10h1v1h-1zM11 10h1v1h-1zM12 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM23 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM1 11h1v1h-1zM2 11h1v1h-1zM3 11h1v1h-1zM4 11h1v1h-1zM8 11h1v1h-1zM12 11h1v1h-1zM13 11h1v1h-1zM15 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM23 11h1v1h-1zM24 11h1v1h-1zM26 11h1v1h-1zM27 11h1v1h-1zM1 12h1v1h-1zM6 12h1v1h-1zM9 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM20 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM8 13h1v1h-1zM11 13h1v1h-1zM13 13h1v1h-1zM14 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM0 14h1v1h-1zM1 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM11 14h1v1h-1zM13 14h1v1h-1zM14 14h1v1h-1zM16 14h1v1h-1zM21 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM1 15h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM5 15h1v1h-1zM7 15h1v1h-1zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h1v1h-1zM15 15h1v1h-1zM17 15h1v1h-1zM18 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM23 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM0 16h1v1h-1zM1 16h1v1h-1zM3 16h1v1h-1zM4 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM9 16h1v1h-1zM10 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM16 16h1v1h-1zM17 16h1v1h-1zM19 16h1v1h-1zM21 16h1v1h-1zM27 16h1v1h-1zM2 17h1v1h-1zM8 17h1v1h-1zM9 17h1v1h-1zM10 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM12 18h1v1h-1zM14 18h1v1h-1zM17 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM21 18h1v1h-1zM22 18h1v1h-1zM24 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM2 19h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM5 19h1v1h-1zM9 19h1v1h-1zM10 19h1v1h-1zM11 19h1v1h-1zM14 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM23 19h1v1h-1zM24 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM0 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM7 20h1v1h-1zM10 20h1v1h-1zM11 20h1v1h-1zM15 20h1v1h-1zM16 20h1v1h-1zM19 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM8 21h1v1h-1zM9 21h1v1h-1zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM11 22h1v1h-1zM16 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM15 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM28 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM9 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM18 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM19 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM9 26h1v1h-1zM13 26h1v1h-1zM14 26h1v1h-1zM20 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM19 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM22 28h1v1h-1zM23 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM27 28h1v1h-1z" fill="#14213D"/></svg>
+<p>작업마다 붙이지 않고, 정비장·현장 게시판에 공용 QR을 두어 ‘전동기 정비 현황’ 화면으로 접속합니다.</p>
+</section>
+<section class="panel" aria-label="시연 순서">
+<h2>시연 순서 예시</h2>
+<ol class="guide">
+<li>‘KPS 기계’로 접속하면 배정된 전동기(A, C)만 보이고, 정비·취부만 체크할 수 있습니다. 체크할 때 ‘체크자 이름’이 함께 기록됩니다.</li>
+<li>‘운전원’으로 바꿔 전동기 D의 차단기를 개방(OPEN)으로 조작하면 색이 바뀝니다.</li>
+<li>‘기계부’로 바꿔 ‘작업 관련 도면’에서 도면을 열람하고, 전동기 A의 부하시험 중 이상 시 ‘이상·추가 조치 요청’을 접수합니다.</li>
+<li>‘작업 현황판’ 탭에서 비고에 ▲ 표시와 요청 내용, ‘최근 체크’에 체크한 사람 이름이 반영된 것을 확인합니다.</li>
+<li>‘KPS 기계’로 요청을 처리 완료하고, ‘기계부’가 부하시험을 완료합니다.</li>
+</ol>
+<button class="link" id="reset" type="button">시연 처음으로</button>
+</section>
+</div>
+<div>
+<div class="phone"><div class="screen" id="screen"></div></div>
+</div>
+</div>
+
+<section class="panel" id="v-board" aria-label="작업 현황판" hidden>
+<h2>작업 현황판 (전동기별 진행 현황)</h2>
+<p class="note-ro" id="board-note" hidden></p>
+<div class="tbl"><table id="board"></table></div>
+<p class="legend"><span><span class="chipb open">개방</span> 차단기 OPEN(작업 가능)</span><span><span class="chipb closed">투입</span> 차단기 CLOSE(통전 주의)</span><span>▲ 이상·추가 조치 요청 중</span><span>현장 설치: 취부 완료 시 ‘설치’로 표시 (시험 일정·태그 회수 판단용)</span><span>전동기 B~D는 예시 데이터이며, 전동기 A는 ‘현장 화면’과 연동됩니다.</span></p>
+<div class="pm">
+<h2>접속자별 권한 (안)</h2>
+<div class="tbl"><table>
+<tr><th>구분</th><th>조회 범위</th><th>체크 가능 항목</th></tr>
+<tr><td>전기부·기계부 (감독)</td><td class="l">전체 전동기, 전기·기계 양 측, 작업 관련 도면</td><td class="l">담당 측 전 항목, 추가 조치 요청, 도면 열람 (차단기는 조회만)</td></tr>
+<tr><td>KPS 전기·기계</td><td class="l">배정된 전동기만, 자기 측만</td><td class="l">정비·취부 완료, 요청 처리 완료 (차단기는 조회만, 시험·태그는 감독 부서만)</td></tr>
+<tr><td>운전원</td><td class="l">전체 전동기</td><td class="l">차단기 개방(OPEN)/투입(CLOSE) 조작</td></tr>
+</table></div>
+</div>
+<p class="foot">기존 작업허가 절차는 대체하지 않고, 허가 이후 단계의 진행 상태와 기록을 보완합니다. 실제 적용 시 권한 범위는 현업 부서와 협의해 확정합니다.</p>
+</section>
+</div>
+
+<script>
+(function () {
+  var ROLES = [
+    { n: '전기부', s: '감독 · 사무실', lane: 'e', sup: true, p: '김전기' },
+    { n: 'KPS 전기', s: '현장', lane: 'e', sup: false, motors: ['A', 'B'], p: '이정비' },
+    { n: '기계부', s: '감독 · 사무실', lane: 'm', sup: true, p: '박기계' },
+    { n: '운전원', s: '차단기 조작', lane: null, sup: false, op: true, p: '최운전' },
+    { n: 'KPS 기계', s: '현장', lane: 'm', sup: false, motors: ['A', 'C'], p: '정설치' }
+  ];
+  var LANES = {
+    e: { name: '전기 측 (전동기)', steps: [
+      { n: '레드태그 발행', o: '전기부' }, { n: '전원 결선 분리', o: '전기부' }, { n: '전동기 정비', o: 'KPS 전기' },
+      { n: '취부(설치)', o: 'KPS 전기' }, { n: '무부하시험', o: '전기부' }, { n: '레드태그 회수', o: '전기부' } ] },
+    m: { name: '기계 측 (펌프)', steps: [
+      { n: '레드태그 발행', o: '기계부' }, { n: '커플링 결선 분리', o: '기계부' }, { n: '펌프 정비', o: 'KPS 기계' },
+      { n: '취부(설치)', o: 'KPS 기계' }, { n: '부하시험', o: '기계부' }, { n: '레드태그 회수', o: '기계부' } ] }
+  };
+  var DRAWS = {
+    e: ['전동기 단선결선도', '전동기 조립도', '전동기 시험 성적서 양식'],
+    m: ['펌프 조립도', '커플링 결합도', '펌프 정비 기준서 양식']
+  };
+  var ITEMS = ['장비(지게차 등)', '부품', '재작업', '지연 공유'];
+  var REASONS = ['베어링 진동 이상', '부품 수급 지연', '담당자 연락 지연', '기타'];
+  var S;
+  function init() {
+    S = {
+      dwg: '',
+      role: 'KPS 기계', sel: 'A', tab: S ? S.tab : 'work', names: { '전기부': '김전기', 'KPS 전기': '이정비', '기계부': '박기계', '운전원': '최운전', 'KPS 기계': '정설치' }, warnWho: false, clock: 10 * 60 + 40, formOpen: false, picked: [], reason: REASONS[0], note: '', seq: 0, reqs: [],
+      motors: [
+        { id: 'A', name: '전동기 A', rec: { e0: '전기부 김전기', e1: '전기부 김전기 08:40', e2: 'KPS 전기 이정비', e3: 'KPS 전기 이정비', e4: '전기부 김전기 09:10', m0: '기계부 박기계', m1: '기계부 박기계', m2: 'KPS 기계 정설치 09:00', m3: 'KPS 기계 정설치 10:20' }, brk: 'open', e: 5, m: 4, log: [
+          { t: '08:30', w: '운전원 최운전', x: '차단기 개방(OPEN) 조작' },
+          { t: '08:40', w: '전기부 김전기', x: '전원 결선 분리 완료' },
+          { t: '09:00', w: 'KPS 기계 정설치', x: '펌프 정비 완료' },
+          { t: '09:10', w: '전기부 김전기', x: '무부하시험 양호' },
+          { t: '10:20', w: 'KPS 기계 정설치', x: '취부 완료' } ] },
+        { id: 'B', name: '전동기 B', rec: { e0: '전기부 김전기', e1: '전기부 김전기', m0: '기계부 박기계', m1: '기계부 박기계 08:50' }, brk: 'open', e: 2, m: 2, log: [{ t: '08:50', w: '기계부 박기계', x: '커플링 결선 분리 완료' }] },
+        { id: 'C', name: '전동기 C', rec: { e0: '전기부 김전기', e1: '전기부 김전기', e2: 'KPS 전기 이정비', e3: 'KPS 전기 이정비', m0: '기계부 박기계', m1: '기계부 박기계', m2: 'KPS 기계 정설치 09:30' }, brk: 'open', e: 4, m: 3, log: [{ t: '09:30', w: 'KPS 기계 정설치', x: '펌프 정비 완료' }] },
+        { id: 'D', name: '전동기 D', rec: {}, brk: 'closed', e: 0, m: 0, log: [] }
+      ]
+    };
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function hhmm(m) { var h = Math.floor(m / 60), mm = m % 60; return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm; }
+  function tick() { var t = hhmm(S.clock); S.clock += 7; return t; }
+  function nm() { return (S.names[S.role] || '').trim(); }
+  function who() { return S.role + ' ' + nm(); }
+  function role() { return ROLES.filter(function (r) { return r.n === S.role; })[0]; }
+  function visible() { var r = role(); return S.motors.filter(function (m) { return r.sup || r.op || r.motors.indexOf(m.id) > -1; }); }
+  function motor(id) { return S.motors.filter(function (m) { return m.id === id; })[0]; }
+  function openReqs(id) { return S.reqs.filter(function (r) { return r.open && r.mid === id; }); }
+  function canCheck(r, lane, step) { return step.o === r.n || (r.sup && r.lane === lane); }
+  function blocked(m, lane, idx) { // 부하시험은 무부하시험 완료 + 열린 요청 없음이 필요
+    if (lane === 'm' && idx === 4) { if (m.e < 5) return '무부하시험 완료 후 가능'; if (openReqs(m.id).length) return '추가 조치 처리 후 가능'; }
+    return '';
+  }
+
+  function renderRoles() {
+    document.getElementById('roles').innerHTML = ROLES.map(function (r) {
+      return '<button type="button" class="role" data-role="' + r.n + '" aria-pressed="' + (S.role === r.n) + '">' + r.n + '<small>' + r.s + '</small></button>';
+    }).join('');
+  }
+  function brkChip(m) { return '<span class="chipb ' + m.brk + '">' + (m.brk === 'open' ? '개방' : '투입') + '</span>'; }
+
+  function laneHtml(m, lane, r) {
+    var L = LANES[lane], done = m[lane], ro = !(r.sup ? true : r.lane === lane);
+    var reqOpen = openReqs(m.id).length > 0;
+    var items = L.steps.map(function (st, i) {
+      var cls = i < done ? 'done' : (i === done ? 'next' : ''), sy = i < done ? '✓' : (i === done ? '▶' : '○');
+      var st2 = '', btn = '';
+      var why = blocked(m, lane, i);
+      if (i === done && lane === 'm' && i === 4 && reqOpen) { cls = 'issue'; sy = '!'; }
+      if (i < done) st2 = '<span class="st">' + (m.rec[lane + i] ? '완료 · ' + esc(m.rec[lane + i]) : '완료') + '</span>';
+      else if (i === done) {
+        if (!canCheck(r, lane, st)) st2 = '<span class="st">🔒 ' + st.o + ' 확인 항목</span>';
+        else if (why) st2 = '<span class="st">' + why + '</span>';
+        else btn = '<button type="button" class="ck" data-check="' + lane + '">완료</button>';
+      } else st2 = '<span class="st">대기</span>';
+      return '<li class="' + cls + '"><span class="sy">' + sy + '</span><span>' + st.n + '<span class="o">담당 ' + st.o + '</span></span><span>' + (btn || st2) + '</span></li>';
+    }).join('');
+    return '<div class="lane' + (ro ? ' ro' : '') + '"><h4>' + L.name + '<span>' + done + '/6</span></h4><ol>' + items + '</ol></div>';
+  }
+
+  function dwgHtml(m, r) {
+    var list = DRAWS[r.lane], sel = S.dwg;
+    if (list.indexOf(sel) < 0) sel = '';
+    return '<div class="dwg"><h4>작업 관련 도면 · ' + m.name + '</h4><div class="dl">' + list.map(function (d) {
+      return '<button type="button" class="dn" data-dwg="' + d + '" aria-pressed="' + (d === sel) + '"><span>' + d + '</span><span>' + (d === sel ? '닫기' : '보기') + '</span></button>';
+    }).join('') + '</div>' + (sel ? '<div class="pv">[도면 열람 영역 · 시안]<br>' + m.name + ' · ' + sel + '</div>' : '') + '</div>';
+  }
+  function renderScreen() {
+    var r = role(), vis = visible();
+    if (!vis.some(function (m) { return m.id === S.sel; })) S.sel = vis[0].id;
+    var m = motor(S.sel);
+    var perm = r.op
+      ? '<b>운전원 권한</b> · 전체 전동기 조회, 차단기 개방/투입 조작'
+      : (r.sup
+        ? '<b>' + r.n + ' 권한</b> · 전체 전동기 조회, 담당 측 전 항목 체크, 작업 관련 도면 열람'
+        : '<b>' + r.n + ' 권한</b> · 배정된 전동기 ' + vis.length + '대만 표시, 체크 가능: 정비·취부 (차단기는 조회만, 도면은 감독 부서만)');
+    var lanes = (r.sup || r.op) ? ['e', 'm'] : [r.lane];
+    var open = openReqs(m.id);
+    var form = '';
+    if (S.formOpen) {
+      form = '<div class="form"><div><label>필요한 조치</label><div class="chips">' + ITEMS.map(function (it) {
+        return '<button type="button" class="chip" data-item="' + it + '" aria-pressed="' + (S.picked.indexOf(it) > -1) + '">' + it + '</button>';
+      }).join('') + '</div></div>' +
+        '<div><label for="reason">사유</label><select id="reason">' + REASONS.map(function (x) { return '<option' + (x === S.reason ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
+        '<div><label for="note">내용 (선택)</label><input id="note" type="text" maxlength="40" placeholder="예: 베어링 재조립 필요" value="' + esc(S.note) + '"></div>' +
+        '<button type="button" class="btn sub" id="submit"' + (S.picked.length ? '' : ' disabled') + '>요청 접수</button></div>';
+    }
+    var reqs = S.reqs.filter(function (x) { return x.mid === m.id; });
+    var reqHtml = reqs.length ? '<div class="reqs">' + reqs.map(function (x) {
+      return '<div class="req-item"><span class="tx"><span class="tag">' + (x.open ? '처리 대기' : '처리 완료') + '</span> · ' + esc(x.items.join('·')) + ' (' + esc(x.reason) + (x.note ? ', ' + esc(x.note) : '') + ')<br>' + x.t + ' ' + esc(x.by) + ' 요청</span>' + (x.open ? '<button type="button" class="ck" data-resolve="' + x.id + '">처리 완료</button>' : '') + '</div>';
+    }).join('') + '</div>' : '';
+    var hist = m.log.slice().reverse().map(function (l) { return '<li><b>' + l.t + '</b><span>' + esc(l.w) + '</span><span>' + esc(l.x) + '</span></li>'; }).join('');
+    document.getElementById('screen').innerHTML =
+      '<div class="s-head"><h3>전동기 정비 현황</h3><p>접속: ' + r.n + '</p></div>' +
+      '<div class="s-body"><p class="perm">' + perm + '</p>' +
+      '<div class="who' + (S.warnWho && !nm() ? ' warn' : '') + '"><label for="who">체크자 이름</label><input id="who" type="text" maxlength="10" value="' + esc(S.names[S.role] || '') + '" placeholder="이름 입력 (기록에 남습니다)"></div>' +
+      '<div class="mchips" role="group" aria-label="전동기 선택">' + vis.map(function (x) { return '<button type="button" class="mchip" data-motor="' + x.id + '" aria-pressed="' + (x.id === m.id) + '">' + x.name + '</button>'; }).join('') + '</div>' +
+      '<div class="eq"><div class="v">' + m.name + ' (○○ 펌프 전동기)</div><div class="brk"><span>차단기 ' + brkChip(m) + '</span>' + (r.op ? '<button type="button" class="mini" data-brk="1">' + (m.brk === 'open' ? '투입(CLOSE)으로 조작' : '개방(OPEN)으로 조작') + '</button>' : '<span class="st" style="font-size:12px;color:var(--muted)">조작: 운전원</span>') + '</div></div>' +
+      (open.length ? '<div class="banner"><b>추가 조치 요청 중</b> · ' + esc(open.map(function (x) { return x.items.join('·'); }).join(' / ')) + ' 처리 대기</div>' : '') +
+      (r.sup ? dwgHtml(m, r) : '') +
+      lanes.map(function (l) { return laneHtml(m, l, r); }).join('') +
+      '<button type="button" class="btn req" id="toggleForm">' + (S.formOpen ? '입력 닫기' : '이상·추가 조치 요청') + '</button>' + form + reqHtml +
+      '<div class="hist"><h4>작업 이력 · ' + m.name + '</h4><ol>' + hist + '</ol></div></div>';
+  }
+
+  function lastChk(m) { var l = m.log[m.log.length - 1]; return l ? '<b>' + esc(l.w) + '</b><small style="display:block">' + l.t + ' ' + esc(l.x) + '</small>' : '–'; }
+  function laneCell(m, lane) {
+    var L = LANES[lane], d = m[lane], issue = (lane === 'm' && d === 4 && openReqs(m.id).length > 0);
+    if (d >= 6) return '<td class="lane-cell fin"><b>6/6 완료</b></td>';
+    return '<td class="lane-cell' + (issue ? ' issue' : '') + '"><b>' + (issue ? '▲ ' : '') + d + '/6</b><small>' + (d === 0 ? '대기 · 다음: ' : '다음: ') + L.steps[d].n + '</small></td>';
+  }
+  function renderBoard() {
+    var r = role(), vis = visible();
+    var note = document.getElementById('board-note');
+    if (r.sup || r.op) note.hidden = true; else { note.hidden = false; note.textContent = r.n + ' 권한: 배정된 전동기 ' + vis.length + '대만 표시됩니다. 감독 부서와 운전원은 전체가 표시됩니다.'; }
+    document.getElementById('board').innerHTML =
+      '<tr><th>전동기(예시)</th><th>규격·사양<small style="display:block;font-weight:400">예시 표기</small></th><th>차단기</th><th>현장 설치<small style="display:block;font-weight:400">전동기 / 펌프</small></th><th>전기 측 (전동기)</th><th>기계 측 (펌프)</th><th>최근 체크</th><th>비고</th><th></th></tr>' +
+      vis.map(function (m) {
+        var o = openReqs(m.id);
+        var note2 = o.length ? '▲ 추가 조치 대기 (' + esc(o[0].items.join('·')) + ')' : (m.e >= 6 && m.m >= 6 ? '완료' : '');
+        return '<tr' + (m.id === 'A' ? ' class="live"' : '') + '><td>' + m.name + '</td><td class="l">○○ kW · ○○ V<small style="display:block">○○ 극 · ○○ 펌프용</small></td><td>' + brkChip(m) + '</td><td>' + (m.e >= 4 ? '✓ 설치' : '– 미설치') + ' / ' + (m.m >= 4 ? '✓ 설치' : '– 미설치') + '</td>' + laneCell(m, 'e') + laneCell(m, 'm') + '<td class="last">' + lastChk(m) + '</td><td>' + note2 + '</td><td><button type="button" class="btn-open" data-open="' + m.id + '">열기</button></td></tr>';
+      }).join('');
+  }
+  function render() { renderRoles(); renderScreen(); renderBoard(); }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.tab) { showTab(t.dataset.tab); return; }
+    if (t.dataset.role) { S.role = t.dataset.role; S.formOpen = false; S.dwg = ''; render(); return; }
+    if (t.dataset.motor) { S.sel = t.dataset.motor; render(); return; }
+    if (t.dataset.open) { S.sel = t.dataset.open; render(); showTab('work'); return; }
+    if (t.dataset.dwg) { S.dwg = S.dwg === t.dataset.dwg ? '' : t.dataset.dwg; render(); return; }
+    if (t.id === 'reset') { init(); render(); return; }
+    if (t.id === 'toggleForm') { S.formOpen = !S.formOpen; render(); return; }
+    if (t.dataset.item) { var i = S.picked.indexOf(t.dataset.item); if (i > -1) S.picked.splice(i, 1); else S.picked.push(t.dataset.item); render(); return; }
+    var m = motor(S.sel), r = role();
+    if ((t.dataset.brk || t.dataset.check || t.id === 'submit' || t.dataset.resolve) && !nm()) { S.warnWho = true; render(); var w = document.getElementById('who'); if (w) w.focus(); return; }
+    if (t.dataset.brk) {
+      if (!r.op) return;
+      m.brk = m.brk === 'open' ? 'closed' : 'open';
+      m.log.push({ t: tick(), w: who(), x: '차단기 ' + (m.brk === 'open' ? '개방(OPEN)' : '투입(CLOSE)') + ' 조작' }); render(); return;
+    }
+    if (t.dataset.check) {
+      var lane = t.dataset.check, idx = m[lane], st = LANES[lane].steps[idx];
+      if (st && canCheck(r, lane, st) && !blocked(m, lane, idx)) { m[lane]++; m.rec[lane + idx] = who() + ' ' + hhmm(S.clock); m.log.push({ t: tick(), w: who(), x: st.n + ' 완료' }); render(); }
+      return;
+    }
+    if (t.id === 'submit') {
+      if (!S.picked.length) return;
+      S.seq++;
+      var note = (document.getElementById('note') || {}).value || '', reason = (document.getElementById('reason') || {}).value || S.reason;
+      var items = ITEMS.filter(function (x) { return S.picked.indexOf(x) > -1; }), time = tick();
+      S.reqs.push({ id: S.seq, mid: m.id, items: items, reason: reason, note: note.trim(), by: who(), t: time, open: true });
+      m.log.push({ t: time, w: who(), x: '이상(' + reason + ') → 추가 조치 요청: ' + items.join('·') });
+      S.picked = []; S.note = ''; S.formOpen = false; render(); return;
+    }
+    if (t.dataset.resolve) {
+      var id = +t.dataset.resolve;
+      S.reqs.forEach(function (x) { if (x.id === id && x.open) { x.open = false; motor(x.mid).log.push({ t: tick(), w: who(), x: '추가 조치 처리 완료: ' + x.items.join('·') }); } });
+      render();
+    }
+  });
+  document.addEventListener('change', function (e) { if (e.target.id === 'reason') S.reason = e.target.value; });
+  document.addEventListener('input', function (e) { if (e.target.id === 'note') S.note = e.target.value; if (e.target.id === 'who') { S.names[S.role] = e.target.value; S.warnWho = false; } });
+  function showTab(name) {
+    if (name !== 'board') name = 'work';
+    S.tab = name;
+    document.getElementById('v-work').hidden = name !== 'work';
+    document.getElementById('v-board').hidden = name !== 'board';
+    ['work', 'board'].forEach(function (k) { document.getElementById('tab-' + k).setAttribute('aria-selected', String(k === name)); });
+    try { if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name); } catch (err) {}
+  }
+  window.addEventListener('hashchange', function () { showTab(location.hash.slice(1)); });
+  init(); render(); showTab(location.hash.slice(1));
+})();
+</script>
